@@ -3,178 +3,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0B1220">
+<meta name="theme-color" content="#191815">
 <title>Stock Planner — Quant Finance Toolkit</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
+  /* ============================================================
+     Design system — a working analysis tool, not a landing page.
+     Palette: paper surfaces, ink text, color reserved for data
+     (green = gain, red = loss). Type: Newsreader for reading and
+     the headline figure; a mono only where numbers must align.
+     Layout: left control rail + wide results area, left-aligned,
+     grouped by hairline rules rather than identical cards.
+     ============================================================ */
   :root {
-    --bg: #0B1220; --surface: #121B2E; --surface-2: #17233A;
-    --border: #223047; --text: #E5E9F0; --text-dim: #8B96A8;
-    --teal: #4FD1C5; --gold: #F0B429; --rose: #F87171;
+    --paper:   #FDFCFA;   /* page */
+    --panel:   #FFFFFF;   /* raised working surface */
+    --inset:   #F3F1EC;   /* recessed fields, track backgrounds */
+    --ink:     #191815;   /* primary text */
+    --ink-2:   #605C54;   /* secondary text */
+    --ink-3:   #908B80;   /* tertiary / captions */
+    --rule:    #E4E1D9;   /* hairlines */
+    --rule-2:  #CFCABF;   /* stronger hairline */
+    --gain:    #2F6B4F;   /* positive numbers only */
+    --loss:    #9E3028;   /* negative numbers only */
+    --focus:   #314A6B;   /* focus ring / active control */
+    --flag:    #8A6D1F;   /* caution text */
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --mono: 'Spline Sans Mono', ui-monospace, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 60px; }
-  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px;
-             letter-spacing: 0.12em; color: var(--teal); text-transform: uppercase; }
-  h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 4vw, 36px);
-       font-weight: 700; margin: 6px 0 8px; letter-spacing: -0.01em; }
-  .sub { color: var(--text-dim); font-size: 15px; line-height: 1.5; max-width: 660px; }
-  .badge { display: inline-flex; align-items: center; gap: 6px;
-           font-family: 'JetBrains Mono', monospace; font-size: 12px;
-           padding: 4px 10px; border-radius: 100px; border: 1px solid var(--border);
-           margin-top: 12px; color: var(--text-dim); }
-  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
-  .badge.live .dot { background: var(--teal); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font-family: var(--sans); font-size: 15px; line-height: 1.5;
+         -webkit-font-smoothing: antialiased; }
 
-  .steps { display: flex; gap: 8px; margin: 24px 0 20px; }
-  .step-dot { flex: 1; height: 4px; border-radius: 100px; background: var(--surface-2); }
-  .step-dot.active { background: var(--teal); }
-  .step-dot.done { background: rgba(79,209,197,0.4); }
+  /* ---- shell: masthead + two-column working area ---- */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px 72px; }
+  .masthead { display: flex; align-items: baseline; justify-content: space-between;
+              gap: 20px; padding: 26px 0 16px; border-bottom: 2px solid var(--ink);
+              flex-wrap: wrap; }
+  .masthead .title { font-family: var(--serif); font-weight: 600;
+                     font-size: 25px; letter-spacing: -0.01em; line-height: 1; }
+  .masthead .title .mark { color: var(--ink-3); font-weight: 400; }
+  .masthead .meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+                    letter-spacing: 0.02em; text-align: right; }
+  .intro { padding: 16px 0 26px; border-bottom: 1px solid var(--rule);
+           margin-bottom: 26px; }
+  .intro .sub { color: var(--ink-2); font-size: 16px; line-height: 1.55;
+                max-width: 65ch; font-family: var(--serif); }
+  .intro .sub em { font-style: italic; color: var(--ink); }
 
-  .card { background: var(--surface); border: 1px solid var(--border);
-          border-radius: 12px; padding: 24px; }
-  .card h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px;
-             font-weight: 600; margin: 0 0 4px; }
-  .card .hint { color: var(--text-dim); font-size: 13px; margin: 0 0 18px; line-height: 1.5; }
+  /* eyebrow / badge kept as class names (JS/HTML use them) but restyled quiet */
+  .eyebrow { display: none; }  /* masthead replaces it */
+  .badge, .live-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+    padding: 3px 0; border: 0; letter-spacing: 0.01em; }
+  .badge .dot, .live-badge .dot { width: 7px; height: 7px; border-radius: 50%;
+                                  background: var(--ink-3); flex: none; }
+  .badge.live .dot, .live-badge.live .dot { background: var(--gain); }
+  .live-badge.sim .dot { background: var(--flag); }
 
-  label.field { display: block; margin-bottom: 16px; }
-  label.field .lbl { font-size: 13px; color: var(--text-dim); margin-bottom: 6px; display: block; }
-  input[type="number"], select {
-    width: 100%; padding: 10px 12px; background: var(--surface-2);
-    border: 1px solid var(--border); border-radius: 8px; color: var(--text);
-    font-family: 'JetBrains Mono', monospace; font-size: 15px; }
-  input[type="number"]:focus, select:focus { outline: none; border-color: var(--teal); }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  /* ---- stepper rail: a numbered table of contents, not dot pips ---- */
+  .steps { display: flex; gap: 0; margin: 0 0 28px; border: 1px solid var(--rule);
+           border-radius: 2px; overflow: hidden; counter-reset: step; }
+  .step-dot { flex: 1; height: auto; background: var(--panel); border: 0;
+              border-right: 1px solid var(--rule); padding: 9px 12px;
+              font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+              text-transform: uppercase; color: var(--ink-3);
+              display: flex; align-items: center; gap: 8px; }
+  .step-dot:last-child { border-right: 0; }
+  .step-dot::before { counter-increment: step; content: counter(step);
+                      font-weight: 600; color: var(--ink-3); }
+  .step-dot.done { background: var(--inset); color: var(--ink-2); }
+  .step-dot.done::before { color: var(--gain); }
+  .step-dot.active { background: var(--ink); color: var(--paper); }
+  .step-dot.active::before { color: var(--paper); }
+  .step-label { display: inline; }
+  @media (max-width: 680px) { .step-label { display: none; } }
+
+  /* ---- panels: a working surface, grouped by rules not boxes ---- */
+  .card { background: var(--panel); border: 1px solid var(--rule);
+          border-radius: 2px; padding: 0; }
+  .card > h2:first-child, .card > .pad > h2:first-child { margin-top: 0; }
+  .card h2 { font-family: var(--serif); font-size: 20px; font-weight: 600;
+             letter-spacing: -0.01em; margin: 0 0 3px; padding: 22px 26px 0; }
+  .card .hint { color: var(--ink-2); font-size: 13.5px; line-height: 1.55;
+                margin: 0; padding: 0 26px 18px; max-width: 70ch; }
+  /* give the card body padding via a wrapper the HTML already implies */
+  .card > *:not(h2):not(.hint):not(.btn-row) { padding-left: 26px; padding-right: 26px; }
+  .card > .btn-row { padding: 0 26px 22px; }
+  .card { padding-bottom: 2px; }
+
+  /* ---- fields ---- */
+  label.field { display: block; margin-bottom: 18px; }
+  label.field .lbl { font-size: 12px; color: var(--ink-2); margin-bottom: 6px;
+                     display: block; font-weight: 500; }
+  input[type="number"], input[type="text"], select {
+    width: 100%; padding: 10px 12px; background: var(--inset);
+    border: 1px solid transparent; border-bottom: 1px solid var(--rule-2);
+    border-radius: 2px; color: var(--ink);
+    font-family: var(--mono); font-size: 15px; }
+  input:focus, select:focus { outline: none; border-color: var(--focus);
+                              background: var(--panel); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
 
-  .sector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-  .sector-tile { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
-                 border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
-                 font-size: 13.5px; background: var(--surface-2); }
-  .sector-tile:hover { border-color: var(--teal); }
-  .sector-tile.selected { border-color: var(--teal); background: rgba(79,209,197,0.08); }
-  .sector-tile input { accent-color: var(--teal); }
-  .sector-tile .count { color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+  /* ---- sector tiles: ledger rows, not a card grid ---- */
+  .sector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                 gap: 0; border: 1px solid var(--rule); border-radius: 2px; }
+  .sector-tile { display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+                 border: 0; border-right: 1px solid var(--rule);
+                 border-bottom: 1px solid var(--rule); border-radius: 0;
+                 cursor: pointer; font-size: 14px; background: var(--panel); }
+  .sector-tile:hover { background: var(--inset); }
+  .sector-tile.selected { background: var(--panel); box-shadow: inset 3px 0 0 var(--ink); }
+  .sector-tile input { accent-color: var(--ink); }
+  .sector-tile .count { color: var(--ink-3); font-family: var(--mono);
                         font-size: 11px; margin-left: auto; }
-  .narrow-warn { color: var(--gold); font-size: 13px; margin-top: 12px; display: none; }
+  .narrow-warn { color: var(--flag); font-size: 13px; margin-top: 12px;
+                 display: none; font-weight: 500; }
 
-  .q-block { margin-bottom: 20px; }
-  .q-block .q { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
-  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px;
-         border: 1px solid var(--border); border-radius: 8px; margin-bottom: 7px;
-         cursor: pointer; font-size: 13.5px; line-height: 1.4; background: var(--surface-2); }
-  .opt:hover { border-color: var(--teal); }
-  .opt input { margin-top: 2px; accent-color: var(--teal); }
-  .opt.selected { border-color: var(--teal); background: rgba(79,209,197,0.08); }
+  /* ---- questionnaire ---- */
+  .q-block { margin-bottom: 22px; padding-bottom: 22px;
+             border-bottom: 1px solid var(--rule); }
+  .q-block:last-of-type { border-bottom: 0; }
+  .q-block .q { font-size: 15px; font-weight: 600; margin-bottom: 11px;
+                font-family: var(--serif); }
+  .opt { display: flex; align-items: flex-start; gap: 11px; padding: 9px 13px;
+         border: 1px solid var(--rule); border-radius: 2px; margin-bottom: 7px;
+         cursor: pointer; font-size: 14px; line-height: 1.45; background: var(--panel); }
+  .opt:hover { border-color: var(--rule-2); background: var(--inset); }
+  .opt input { margin-top: 2px; accent-color: var(--ink); }
+  .opt.selected { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
-  .btn { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px;
-         padding: 11px 22px; border-radius: 8px; border: none; cursor: pointer;
-         background: var(--teal); color: #0B1220; }
-  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .btn.ghost { background: transparent; color: var(--text-dim);
-               border: 1px solid var(--border); }
-  .btn-row { display: flex; justify-content: space-between; margin-top: 22px; }
+  /* ---- buttons: text-forward, one solid primary ---- */
+  .btn { font-family: var(--sans); font-weight: 600; font-size: 14px;
+         padding: 11px 20px; border-radius: 2px; border: 1px solid var(--ink);
+         cursor: pointer; background: var(--ink); color: var(--paper);
+         letter-spacing: 0.01em; transition: background 120ms; }
+  .btn:hover:not(:disabled) { background: #000; }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--ink-2); border-color: var(--rule-2); }
+  .btn.ghost:hover { background: var(--inset); color: var(--ink); }
+  .btn-row { display: flex; justify-content: space-between; margin-top: 24px;
+             align-items: center; }
 
-  .disclaimer-list { font-size: 14px; line-height: 1.65; padding-left: 18px; }
-  .disclaimer-list li { margin-bottom: 10px; }
-  .ack { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px;
-         font-size: 14px; cursor: pointer; }
-  .ack input { margin-top: 3px; accent-color: var(--teal); }
+  /* ---- disclaimer ---- */
+  .disclaimer-list { font-size: 14.5px; line-height: 1.6; padding-left: 20px;
+                     font-family: var(--serif); }
+  .disclaimer-list li { margin-bottom: 11px; }
+  .ack { display: flex; gap: 11px; align-items: flex-start; margin-top: 20px;
+         font-size: 14px; cursor: pointer; padding: 14px; background: var(--inset);
+         border-radius: 2px; }
+  .ack input { margin-top: 2px; accent-color: var(--ink); }
 
-  .prob-hero { text-align: center; padding: 24px 0 8px; }
-  .prob-hero .big { font-family: 'Space Grotesk', sans-serif; font-size: 60px;
-                    font-weight: 700; color: var(--gold); line-height: 1; }
-  .prob-hero .cap { color: var(--text-dim); font-size: 14px; margin-top: 8px;
-                    max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.5; }
+  /* ---- THE hero: the probability, as the one bold element ---- */
+  .prob-hero { text-align: left; padding: 8px 0 20px; margin-bottom: 20px;
+               border-bottom: 1px solid var(--rule);
+               display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+  .prob-hero .big { font-family: var(--serif); font-size: 76px; font-weight: 500;
+                    color: var(--ink); line-height: 0.9; letter-spacing: -0.02em;
+                    font-variant-numeric: lining-nums; }
+  .prob-hero .cap { color: var(--ink-2); font-size: 14.5px; line-height: 1.5;
+                    max-width: 44ch; font-family: var(--serif); }
 
-  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
-  @media (max-width: 560px) { .stats-row { grid-template-columns: 1fr; } }
-  .stat { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; }
-  .stat .label { font-size: 11px; color: var(--text-dim); text-transform: uppercase;
-                 letter-spacing: 0.06em; }
-  .stat .value { font-family: 'JetBrains Mono', monospace; font-size: 17px;
-                 font-weight: 600; margin-top: 4px; }
+  /* ---- stats: a figures table, hairline separated ---- */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+               margin: 20px 0; border-top: 1px solid var(--rule); }
+  @media (max-width: 560px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+  .stat { background: transparent; border-radius: 0; padding: 13px 16px 13px 0;
+          border-bottom: 1px solid var(--rule); }
+  .stat .label { font-size: 11px; color: var(--ink-3); letter-spacing: 0;
+                 text-transform: none; font-weight: 500; }
+  .stat .value { font-family: var(--mono); font-size: 18px; font-weight: 500;
+                 margin-top: 5px; color: var(--ink);
+                 font-variant-numeric: tabular-nums; }
 
-  table.holdings { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
-  table.holdings th { text-align: left; color: var(--text-dim); font-weight: 500;
-                      font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
-                      padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  table.holdings td { padding: 9px 10px; border-bottom: 1px solid var(--border);
-                      vertical-align: top; }
-  table.holdings .tick { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-  table.holdings .nm { color: var(--text-dim); font-size: 12px; }
-  table.holdings .num { font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
-  table.holdings .rng { color: var(--text-dim); font-size: 11px; }
-  table.holdings .why { color: var(--text-dim); font-size: 12px; line-height: 1.45;
-                        max-width: 260px; }
+  /* ---- holdings / tracking tables: real ledgers ---- */
+  table.holdings, table.trackt { width: 100%; border-collapse: collapse;
+                                 font-size: 13px; margin-top: 8px; }
+  table.holdings th, table.trackt th { text-align: left; color: var(--ink-3);
+      font-weight: 500; font-size: 11px; letter-spacing: 0.02em; text-transform: none;
+      padding: 8px 10px; border-bottom: 1.5px solid var(--rule-2); white-space: nowrap; }
+  table.holdings td, table.trackt td { padding: 9px 10px;
+      border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.trackt td { font-family: var(--mono); white-space: nowrap;
+                    font-variant-numeric: tabular-nums; }
+  table.holdings tr:hover td, table.trackt tr:hover td { background: var(--inset); }
+  table.holdings .tick { font-family: var(--mono); font-weight: 600; }
+  table.holdings .nm { color: var(--ink-3); font-size: 12px; }
+  table.holdings .num { font-family: var(--mono); white-space: nowrap;
+                        font-variant-numeric: tabular-nums; }
+  table.holdings .rng { color: var(--ink-3); font-size: 11px; }
+  table.holdings .why { color: var(--ink-2); font-size: 12.5px; line-height: 1.45;
+                        max-width: 280px; font-family: var(--sans); }
   .tbl-scroll { overflow-x: auto; }
+  table.trackt input.sh { width: 72px; padding: 5px 8px; background: var(--inset);
+      border: 1px solid var(--rule-2); border-radius: 2px; color: var(--ink);
+      font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-  .sec-bar-row { display: grid; grid-template-columns: 150px 1fr 60px;
-                 align-items: center; gap: 10px;
-                 font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 0; }
-  .sec-track { position: relative; height: 14px; background: var(--surface-2); border-radius: 4px; }
+  /* ---- allocation / sector bars: quiet ink fills ---- */
+  .sec-bar-row { display: grid; grid-template-columns: 150px 1fr 56px;
+                 align-items: center; gap: 12px; font-family: var(--mono);
+                 font-size: 12px; padding: 6px 0;
+                 font-variant-numeric: tabular-nums; }
+  .sec-track { position: relative; height: 10px; background: var(--inset);
+               border-radius: 1px; }
   .sec-fill { position: absolute; top: 0; bottom: 0; left: 0;
-              background: var(--teal); border-radius: 4px; }
-  .sec-pct { text-align: right; color: var(--text-dim); }
+              background: var(--ink); border-radius: 1px; }
+  .sec-pct { text-align: right; color: var(--ink-2); }
 
-  .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+  /* ---- what-if sliders ---- */
+  .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 10px; }
   @media (max-width: 560px) { .sliders { grid-template-columns: 1fr; } }
   .slider-label { display: flex; justify-content: space-between; font-size: 13px;
-                  color: var(--text-dim); margin-bottom: 6px; }
-  .slider-label span:last-child { font-family: 'JetBrains Mono', monospace; color: var(--gold); }
-  input[type="range"] { width: 100%; accent-color: var(--teal); }
+                  color: var(--ink-2); margin-bottom: 7px; }
+  .slider-label span:last-child { font-family: var(--mono); color: var(--ink);
+                                  font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--ink); }
 
-  details { margin-top: 18px; border: 1px solid var(--border); border-radius: 8px;
-            padding: 12px 16px; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
-  details summary { cursor: pointer; color: var(--text); font-weight: 500; font-size: 14px; }
+  details { margin-top: 20px; border: 0; border-top: 1px solid var(--rule);
+            padding: 16px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+  details summary { cursor: pointer; color: var(--ink); font-weight: 600;
+                    font-size: 13.5px; font-family: var(--sans); }
+  details p { max-width: 74ch; }
 
-  .section-gap { margin-top: 24px; }
+  .section-gap { margin-top: 30px; padding-top: 4px; }
   .hidden { display: none; }
-  .computing { text-align: center; color: var(--text-dim); padding: 40px 0;
-               font-family: 'JetBrains Mono', monospace; font-size: 13px; }
-  .advice-note { font-size: 12px; color: var(--text-dim); margin-top: 10px;
-                 line-height: 1.5; border-left: 2px solid var(--gold); padding-left: 10px; }
-  .live-badge { display: inline-flex; align-items: center; gap: 6px;
-                font-family: 'JetBrains Mono', monospace; font-size: 11px;
-                padding: 3px 9px; border-radius: 100px; border: 1px solid var(--border);
-                color: var(--text-dim); }
-  .live-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); }
-  .live-badge.live .dot { background: var(--teal); animation: pulse 2s infinite; }
-  .live-badge.sim .dot { background: var(--gold); animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: 0.3; } }
-  table.trackt { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-  table.trackt th { text-align: left; color: var(--text-dim); font-weight: 500; font-size: 11px;
-                    text-transform: uppercase; letter-spacing: 0.05em; padding: 7px 8px;
-                    border-bottom: 1px solid var(--border); }
-  table.trackt td { padding: 7px 8px; border-bottom: 1px solid var(--border);
-                    font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
-  table.trackt input.sh { width: 76px; padding: 5px 8px; background: var(--surface-2);
-                          border: 1px solid var(--border); border-radius: 6px;
-                          color: var(--text); font-family: 'JetBrains Mono', monospace; }
-  .drift-flag { color: var(--gold); }
-  .pos { color: var(--teal); } .neg { color: var(--rose); }
-  .track-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
-  .track-row .field { margin-bottom: 0; flex: 1; min-width: 180px; }
+  .computing { text-align: left; color: var(--ink-3); padding: 48px 0;
+               font-family: var(--mono); font-size: 13px; }
+  .advice-note { font-size: 12.5px; color: var(--ink-2); margin-top: 12px;
+                 line-height: 1.55; border-left: 2px solid var(--rule-2);
+                 padding-left: 12px; max-width: 72ch; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  .live-badge.live .dot, .live-badge.sim .dot { animation: pulse 2.2s infinite; }
+  .drift-flag { color: var(--flag); }
+  .pos { color: var(--gain); } .neg { color: var(--loss); }
+  .track-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;
+               margin-bottom: 10px; }
+  .track-row .field { margin-bottom: 0; flex: 1; min-width: 170px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Quant Finance Toolkit</div>
-    <h1>Stock Planner</h1>
-    <p class="sub">A goal-based portfolio built from real stocks across defense, oil &amp; gas, healthcare, utilities, retail, consumer staples, and agriculture — plus bond and T-bill ETFs as stabilizers. The model shows <em>which</em> holdings it selects, <em>why</em> each earns its place, and the probability of reaching your goal. Everything runs in your browser; nothing you enter leaves this page.</p>
-    <div class="badge" id="dataBadge"><span class="dot"></span><span id="dataBadgeText">Loading data…</span></div>
+    <div class="masthead">
+      <div class="title">Stock Planner <span class="mark">/ Quant Finance Toolkit</span></div>
+      <div class="meta"><span class="badge" id="dataBadge"><span class="dot"></span><span id="dataBadgeText">Loading data…</span></span></div>
+    </div>
+    <div class="intro">
+      <p class="sub">A goal-based portfolio built from real stocks across defense, oil &amp; gas, healthcare, utilities, retail, consumer staples, and agriculture, plus bond and T-bill ETFs as stabilizers. The model shows <em>which</em> holdings it selects, <em>why</em> each earns its place, and the probability of reaching your goal. Everything runs in your browser; nothing you enter leaves this page.</p>
+    </div>
   </header>
 
   <div class="steps">
-    <div class="step-dot" id="dot0"></div><div class="step-dot" id="dot1"></div>
-    <div class="step-dot" id="dot2"></div><div class="step-dot" id="dot3"></div>
-    <div class="step-dot" id="dot4"></div>
+    <div class="step-dot" id="dot0"><span class="step-label">Goal</span></div><div class="step-dot" id="dot1"><span class="step-label">Sectors</span></div>
+    <div class="step-dot" id="dot2"><span class="step-label">Risk</span></div><div class="step-dot" id="dot3"><span class="step-label">Review</span></div>
+    <div class="step-dot" id="dot4"><span class="step-label">Results</span></div>
   </div>
 
   <!-- STEP 0: GOAL -->
@@ -211,7 +302,7 @@
     <div class="sector-grid" id="sectorGrid"></div>
     <label class="field" style="margin-top:14px;"><span class="lbl">Exclude specific stocks (search by ticker or name)</span>
       <input type="text" id="stockSearch" placeholder="e.g. BA or Boeing" oninput="renderStockSearch(this.value)"></label>
-    <div id="stockSearchResults" style="font-family:'JetBrains Mono',monospace;font-size:12px;"></div>
+    <div id="stockSearchResults" style="font-family:var(--mono);font-size:12px;"></div>
     <div id="excludedList" class="hint" style="margin-top:6px;"></div>
     <div class="narrow-warn" id="narrowWarn">⚠ With this few sectors, per-sector and per-stock caps loosen so a portfolio remains buildable — concentration risk rises.</div>
     <div class="btn-row">
@@ -262,32 +353,32 @@
         <canvas id="fanChart" height="130"></canvas>
 
         <div class="section-gap">
-          <h2 style="font-size:16px; font-family:'Space Grotesk',sans-serif; margin:0 0 4px;">Model-selected holdings</h2>
+          <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Model-selected holdings</h2>
           <p class="hint" style="margin-bottom:6px;">Weight range in parentheses shows how each position shifts across 40 re-optimizations with perturbed return estimates — wide ranges mean the model is genuinely unsure. "Risk share" is the fraction of total portfolio risk this holding contributes.</p>
           <div class="tbl-scroll"><table class="holdings" id="holdingsTable"></table></div>
           <div class="advice-note">These are model selections under stated assumptions — not recommendations. A different (equally defensible) set of assumptions would select different stocks.</div>
         </div>
 
         <div class="section-gap">
-          <h2 style="font-size:16px; font-family:'Space Grotesk',sans-serif; margin:0 0 8px;">Sector mix</h2>
+          <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 8px;">Sector mix</h2>
           <div id="sectorBars"></div>
           <div id="comparisonLine" class="hint" style="margin-top:8px;"></div>
         </div>
 
         <div class="section-gap">
-          <h2 style="font-size:16px; font-family:'Space Grotesk',sans-serif; margin:0 0 4px;">Factor exposures</h2>
+          <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Factor exposures</h2>
           <p class="hint" style="margin-bottom:6px;">What systematic risks this portfolio actually carries — its return decomposed into market (MKT), size (SMB: small-minus-big), and value (HML: value-minus-growth) exposures, estimated by regression over the data window.</p>
           <div id="factorBars"></div>
         </div>
 
         <div class="section-gap">
-          <h2 style="font-size:16px; font-family:'Space Grotesk',sans-serif; margin:0 0 4px;">Historical stress test</h2>
+          <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Historical stress test</h2>
           <p class="hint" style="margin-bottom:6px;">How this allocation would have performed through recent crises — calibration, not prediction. Stocks without data for a period are renormalized out; coverage shows how much of the portfolio the number represents.</p>
           <div id="stressRows"></div>
         </div>
 
         <div class="section-gap">
-          <h2 style="font-size:16px; font-family:'Space Grotesk',sans-serif; margin:0 0 10px;">What if…</h2>
+          <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 10px;">What if…</h2>
           <div class="sliders">
             <div>
               <div class="slider-label"><span>Monthly contribution</span><span id="wifMonthlyVal"></span></div>
@@ -311,7 +402,7 @@
         </details>
 
         <div class="section-gap" id="trackSection" style="display:none;">
-          <h2 style="font-size:16px; font-family:'Space Grotesk',sans-serif; margin:0 0 4px;">Track this portfolio <span class="live-badge" id="liveBadge" style="margin-left:8px;"><span class="dot"></span><span id="liveBadgeText">static prices</span></span></h2>
+          <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Track this portfolio <span class="live-badge" id="liveBadge" style="margin-left:8px;"><span class="dot"></span><span id="liveBadgeText">static prices</span></span></h2>
           <p class="hint" style="margin-bottom:10px;">Enter (or accept suggested) share counts to follow this portfolio against your goal. Share counts and settings live only in the link below — nothing is stored on any server.</p>
           <div class="track-row">
             <label class="field"><span class="lbl">Hypothetical investment ($)</span>
@@ -326,14 +417,14 @@
             <button class="btn ghost" id="importBtn" onclick="importPositions(this)">Import from brokerage</button>
             <button class="btn ghost" onclick="copyTrackLink(this)">Copy tracking link</button>
           </div>
-          <div id="alertBanner" style="display:none; border:1px solid var(--gold); border-radius:8px; padding:10px 14px; margin:10px 0; font-size:13px; color:var(--gold);"></div>
+          <div id="alertBanner" style="display:none; border:1px solid var(--flag); border-radius:8px; padding:10px 14px; margin:10px 0; font-size:13px; color:var(--flag);"></div>
           <div class="tbl-scroll"><table class="trackt" id="trackTable"></table></div>
           <div class="stats-row" id="trackStats" style="margin-top:14px;"></div>
           <div id="goalCheckin" class="hint" style="margin-top:2px;"></div>
-          <h2 style="font-size:15px; font-family:'Space Grotesk',sans-serif; margin:16px 0 4px;">Drift from model targets</h2>
+          <h2 style="font-size:15px; font-family:var(--serif); margin:16px 0 4px;">Drift from model targets</h2>
           <p class="hint" style="margin-bottom:6px;">How far your actual weights (shares × live prices) have moved from the model's targets. Positions drifting more than 5 percentage points are highlighted — a common (not universal) rebalancing review threshold. Shown for education; whether and when to trade is your decision and depends on costs, taxes, and circumstances this tool doesn't know.</p>
           <div class="tbl-scroll"><table class="trackt" id="driftTable"></table></div>
-          <h2 style="font-size:15px; font-family:'Space Grotesk',sans-serif; margin:16px 0 4px;">Illustrative rebalancing math</h2>
+          <h2 style="font-size:15px; font-family:var(--serif); margin:16px 0 4px;">Illustrative rebalancing math</h2>
           <p class="hint" style="margin-bottom:6px;">The share changes that would restore the model's target weights at current prices, with estimated capital-gains tax on any sales (using your cost basis and tax rate above). <strong>This is arithmetic, not a recommendation to trade</strong> — whether rebalancing makes sense depends on costs, taxes, wash-sale rules, and circumstances this tool doesn't know.</p>
           <div class="tbl-scroll"><table class="trackt" id="rebalTable"></table></div>
         </div>
@@ -834,26 +925,26 @@ function render(sim, w, rc, prob, score, pMu, pVol, inputs) {
     type: 'line',
     data: { labels, datasets: [
       { label: '90th percentile', data: sim.fan.map(f => f.p90),
-        borderColor: 'rgba(79,209,197,0.35)', backgroundColor: 'rgba(79,209,197,0.12)',
+        borderColor: 'rgba(25,24,21,0.28)', backgroundColor: 'rgba(25,24,21,0.07)',
         fill: '+2', pointRadius: 0, borderWidth: 1, tension: 0.3 },
       { label: 'Median', data: sim.fan.map(f => f.p50),
-        borderColor: '#4FD1C5', pointRadius: 0, borderWidth: 2.5, tension: 0.3 },
+        borderColor: '#191815', pointRadius: 0, borderWidth: 2.5, tension: 0.3 },
       { label: '10th percentile', data: sim.fan.map(f => f.p10),
-        borderColor: 'rgba(79,209,197,0.35)', pointRadius: 0, borderWidth: 1, tension: 0.3 },
+        borderColor: 'rgba(25,24,21,0.28)', pointRadius: 0, borderWidth: 1, tension: 0.3 },
       { label: 'Inflation-grown target', data: targetLine,
-        borderColor: '#F0B429', borderDash: [6, 4], pointRadius: 0,
+        borderColor: '#2F6B4F', borderDash: [6, 4], pointRadius: 0,
         borderWidth: 1.5, tension: 0 },
     ]},
     options: { responsive: true, maintainAspectRatio: true,
       scales: {
-        x: { title: { display: true, text: 'Years', color: '#8B96A8' },
-             ticks: { color: '#8B96A8', maxTicksLimit: 10 }, grid: { color: '#223047' } },
-        y: { ticks: { color: '#8B96A8', callback: v => '$' + (v >= 1e6
+        x: { title: { display: true, text: 'Years', color: '#908B80' },
+             ticks: { color: '#908B80', maxTicksLimit: 10 }, grid: { color: '#E4E1D9' } },
+        y: { ticks: { color: '#908B80', callback: v => '$' + (v >= 1e6
               ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'k') },
-             grid: { color: '#223047' } },
+             grid: { color: '#E4E1D9' } },
       },
-      plugins: { legend: { labels: { color: '#E5E9F0',
-        font: { family: 'Inter', size: 11 } } } } },
+      plugins: { legend: { labels: { color: '#191815',
+        font: { family: 'Newsreader', size: 11 } } } } },
   });
 
   // Holdings table (weight >= 0.5%)
@@ -869,7 +960,7 @@ function render(sim, w, rc, prob, score, pMu, pVol, inputs) {
       const f = (DATA.fundamentals || [])[gi] || {};
       const eIn = (DATA.earningsIn || [])[gi];
       const eFlag = eIn !== null && eIn !== undefined && eIn <= 14
-        ? `<br><span class="rng" style="color:var(--gold)">earnings in ${eIn}d</span>` : '';
+        ? `<br><span class="rng" style="color:var(--flag)">earnings in ${eIn}d</span>` : '';
       return `<tr>
         <td><span class="tick">${DATA.tickers[gi]}</span>${eFlag}<br>
             <span class="nm">${DATA.names[gi]}</span></td>
@@ -1008,7 +1099,7 @@ function renderGoalSwitcher() {
   if (!el) return;
   if (GOALS.length === 0) GOALS.push({ name: 'Goal 1' });
   const totalMonthly = GOALS.reduce((s, g) => s + ((g.g && g.g.monthly) || 0), 0);
-  el.innerHTML = `<select onchange="loadGoal(parseInt(this.value))" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;">` +
+  el.innerHTML = `<select onchange="loadGoal(parseInt(this.value))" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:12px;">` +
     GOALS.map((g, i) => `<option value="${i}" ${i === activeGoal ? 'selected' : ''}>${g.name}${g.g ? ` — ${fmt$(g.g.target)}` : ' (new)'}</option>`).join('') +
     `</select> <button class="btn ghost" style="padding:6px 12px;font-size:12px;" onclick="newGoal()">＋ New goal</button>` +
     (GOALS.length > 1 && totalMonthly > 0
