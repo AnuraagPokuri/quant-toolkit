@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Efficient Frontier — Portfolio Optimizer</title>
+<title>Efficient Frontier, Portfolio Optimizer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
   /* ============================================================
-     Design system — a working analysis tool, not a landing page.
+     Design system, a working analysis tool, not a landing page.
      Palette: paper surfaces, ink text, color reserved for data
      (green = gain, red = loss). Type: Newsreader for reading and
      the headline figure; a mono only where numbers must align.
@@ -285,9 +285,9 @@
   </div>
 
   <footer>
-    <strong>Not investment advice.</strong> This is an educational demonstration of mean-variance portfolio theory. It does not account for taxes, fees, liquidity needs, transaction costs, or your personal financial situation, and historical returns are a noisy, unreliable estimate of future returns — small changes in the input data can swing "optimal" weights significantly. Consult a licensed financial advisor before making investment decisions.
+    <strong>Not investment advice.</strong> This is an educational demonstration of mean-variance portfolio theory. It does not account for taxes, fees, liquidity needs, transaction costs, or your personal financial situation, and historical returns are a noisy, unreliable estimate of future returns, small changes in the input data can swing "optimal" weights significantly. Consult a licensed financial advisor before making investment decisions.
     <br><br>
-    Closed-form Markowitz solution (matrix inversion, no numerical solver) — allows short positions, unlike the long-only Python version in this toolkit. Weights are annualized from daily return statistics.
+    Closed-form Markowitz solution (matrix inversion, no numerical solver), allows short positions, unlike the long-only Python version in this toolkit. Weights are annualized from daily return statistics.
     To use real market data instead of the sample dataset shown by default, run <code>fetch_data_for_app.py</code> (included in the repo) and place the resulting <code>portfolio_data.json</code> next to this HTML file.
   </footer>
 </div>
@@ -402,7 +402,7 @@ function renderBadge() {
     text.textContent = `Live data · as of ${STATE.asOf || 'last fetch'}`;
   } else {
     badge.classList.remove('live');
-    text.textContent = 'Sample data (synthetic) — see footer to use real data';
+    text.textContent = 'Sample data (synthetic), see footer to use real data';
   }
 }
 

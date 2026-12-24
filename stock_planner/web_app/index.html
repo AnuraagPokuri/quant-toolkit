@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#191815">
-<title>Stock Planner — Quant Finance Toolkit</title>
+<title>Stock Planner, Quant Finance Toolkit</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
   /* ============================================================
-     Design system — a working analysis tool, not a landing page.
+     Design system, a working analysis tool, not a landing page.
      Palette: paper surfaces, ink text, color reserved for data
      (green = gain, red = loss). Type: Newsreader for reading and
      the headline figure; a mono only where numbers must align.
@@ -271,7 +271,7 @@
   <!-- STEP 0: GOAL -->
   <div class="card" id="step0">
     <h2>Your goal</h2>
-    <p class="hint">All amounts in today's dollars — the target is automatically adjusted for inflation.</p>
+    <p class="hint">All amounts in today's dollars, the target is automatically adjusted for inflation.</p>
     <label class="field"><span class="lbl">What are you saving for?</span>
       <select id="goalType">
         <option value="retirement">Retirement</option>
@@ -298,13 +298,13 @@
   <!-- STEP 1: SECTOR PREFERENCES -->
   <div class="card hidden" id="step1">
     <h2>Sector preferences</h2>
-    <p class="hint">Untick any sector you'd rather not hold — for ethical reasons, existing exposure, or personal view. Bond and T-bill ETFs are always available as stabilizers. Narrowing to fewer than three sectors loosens the concentration caps (explained in the methodology).</p>
+    <p class="hint">Untick any sector you'd rather not hold, for ethical reasons, existing exposure, or personal view. Bond and T-bill ETFs are always available as stabilizers. Narrowing to fewer than three sectors loosens the concentration caps (explained in the methodology).</p>
     <div class="sector-grid" id="sectorGrid"></div>
     <label class="field" style="margin-top:14px;"><span class="lbl">Exclude specific stocks (search by ticker or name)</span>
       <input type="text" id="stockSearch" placeholder="e.g. BA or Boeing" oninput="renderStockSearch(this.value)"></label>
     <div id="stockSearchResults" style="font-family:var(--mono);font-size:12px;"></div>
     <div id="excludedList" class="hint" style="margin-top:6px;"></div>
-    <div class="narrow-warn" id="narrowWarn">⚠ With this few sectors, per-sector and per-stock caps loosen so a portfolio remains buildable — concentration risk rises.</div>
+    <div class="narrow-warn" id="narrowWarn">⚠ With this few sectors, per-sector and per-stock caps loosen so a portfolio remains buildable, concentration risk rises.</div>
     <div class="btn-row">
       <button class="btn ghost" onclick="goStep(0)">Back</button>
       <button class="btn" id="secNext" onclick="goStep(2)">Next: risk questionnaire</button>
@@ -314,7 +314,7 @@
   <!-- STEP 2: QUESTIONNAIRE -->
   <div class="card hidden" id="step2">
     <h2>Risk questionnaire</h2>
-    <p class="hint">Six questions. There are no right answers — this maps how much short-term loss you can genuinely live with.</p>
+    <p class="hint">Six questions. There are no right answers, this maps how much short-term loss you can genuinely live with.</p>
     <div id="questions"></div>
     <div class="btn-row">
       <button class="btn ghost" onclick="goStep(1)">Back</button>
@@ -326,8 +326,8 @@
   <div class="card hidden" id="step3">
     <h2>Before you see your projection</h2>
     <ul class="disclaimer-list">
-      <li><strong>This is a financial education tool, not personalized investment advice.</strong> The holdings shown are what a mean-variance model selects from a fixed universe under stated assumptions — not a recommendation to buy any security. It doesn't know your taxes, debts, or personal circumstances.</li>
-      <li><strong>Return estimates are the weakest link.</strong> They come from recent history, heavily shrunk toward sector averages because raw historical means are unreliable — and they will still be wrong to some degree. The weight ranges shown next to each holding exist to make that uncertainty visible.</li>
+      <li><strong>This is a financial education tool, not personalized investment advice.</strong> The holdings shown are what a mean-variance model selects from a fixed universe under stated assumptions, not a recommendation to buy any security. It doesn't know your taxes, debts, or personal circumstances.</li>
+      <li><strong>Return estimates are the weakest link.</strong> They come from recent history, heavily shrunk toward sector averages because raw historical means are unreliable, and they will still be wrong to some degree. The weight ranges shown next to each holding exist to make that uncertainty visible.</li>
       <li><strong>The probability is a model output, not a promise.</strong> A 70% chance of reaching your goal is also a 3-in-10 chance of falling short.</li>
       <li>For decisions involving real money, consult a licensed financial advisor.</li>
     </ul>
@@ -354,9 +354,9 @@
 
         <div class="section-gap">
           <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Model-selected holdings</h2>
-          <p class="hint" style="margin-bottom:6px;">Weight range in parentheses shows how each position shifts across 40 re-optimizations with perturbed return estimates — wide ranges mean the model is genuinely unsure. "Risk share" is the fraction of total portfolio risk this holding contributes.</p>
+          <p class="hint" style="margin-bottom:6px;">Weight range in parentheses shows how each position shifts across 40 re-optimizations with perturbed return estimates, wide ranges mean the model is genuinely unsure. "Risk share" is the fraction of total portfolio risk this holding contributes.</p>
           <div class="tbl-scroll"><table class="holdings" id="holdingsTable"></table></div>
-          <div class="advice-note">These are model selections under stated assumptions — not recommendations. A different (equally defensible) set of assumptions would select different stocks.</div>
+          <div class="advice-note">These are model selections under stated assumptions, not recommendations. A different (equally defensible) set of assumptions would select different stocks.</div>
         </div>
 
         <div class="section-gap">
@@ -367,13 +367,13 @@
 
         <div class="section-gap">
           <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Factor exposures</h2>
-          <p class="hint" style="margin-bottom:6px;">What systematic risks this portfolio actually carries — its return decomposed into market (MKT), size (SMB: small-minus-big), and value (HML: value-minus-growth) exposures, estimated by regression over the data window.</p>
+          <p class="hint" style="margin-bottom:6px;">What systematic risks this portfolio actually carries, its return decomposed into market (MKT), size (SMB: small-minus-big), and value (HML: value-minus-growth) exposures, estimated by regression over the data window.</p>
           <div id="factorBars"></div>
         </div>
 
         <div class="section-gap">
           <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Historical stress test</h2>
-          <p class="hint" style="margin-bottom:6px;">How this allocation would have performed through recent crises — calibration, not prediction. Stocks without data for a period are renormalized out; coverage shows how much of the portfolio the number represents.</p>
+          <p class="hint" style="margin-bottom:6px;">How this allocation would have performed through recent crises, calibration, not prediction. Stocks without data for a period are renormalized out; coverage shows how much of the portfolio the number represents.</p>
           <div id="stressRows"></div>
         </div>
 
@@ -394,8 +394,8 @@
         <details>
           <summary>Assumptions &amp; methodology</summary>
           <div id="assumptionsBox"></div>
-          <p><strong>Data.</strong> Annualized return and covariance estimates from ~5 years of daily history. Covariance uses Ledoit-Wolf shrinkage (raw sample covariance is too noisy to invert reliably). Expected returns are a disclosed blend: 50% Black-Litterman equilibrium (the returns implied by market-cap weights being optimal), 30% sector-shrunk historical means, 20% momentum-tilted (12-1 month, capped at ±2%/yr) — because raw historical means are the least reliable input in portfolio optimization. Factor exposures are regression betas on universe-constructed MKT/SMB/HML factors. With very large universes (S&P 500 mode), optimization runs on fixed income plus the top 150 equities by return/volatility ratio after your filters.</p>
-          <p><strong>Optimization.</strong> Long-only mean-variance: maximize w'μ − (λ/2)·w'Σw, fully invested, per-stock cap 15% and per-equity-sector cap 35% (both loosen proportionally if you narrow the universe below three sectors; fixed income is uncapped). Solved by accelerated projected gradient (FISTA) with exact capped-simplex projection and sector-cap penalty continuation — validated against an independent SciPy implementation to objective differences below 1e-4.</p>
+          <p><strong>Data.</strong> Annualized return and covariance estimates from ~5 years of daily history. Covariance uses Ledoit-Wolf shrinkage (raw sample covariance is too noisy to invert reliably). Expected returns are a disclosed blend: 50% Black-Litterman equilibrium (the returns implied by market-cap weights being optimal), 30% sector-shrunk historical means, 20% momentum-tilted (12-1 month, capped at ±2%/yr), because raw historical means are the least reliable input in portfolio optimization. Factor exposures are regression betas on universe-constructed MKT/SMB/HML factors. With very large universes (S&P 500 mode), optimization runs on fixed income plus the top 150 equities by return/volatility ratio after your filters.</p>
+          <p><strong>Optimization.</strong> Long-only mean-variance: maximize w'μ − (λ/2)·w'Σw, fully invested, per-stock cap 15% and per-equity-sector cap 35% (both loosen proportionally if you narrow the universe below three sectors; fixed income is uncapped). Solved by accelerated projected gradient (FISTA) with exact capped-simplex projection and sector-cap penalty continuation, validated against an independent SciPy implementation to objective differences below 1e-4.</p>
           <p><strong>Risk score.</strong> Questionnaire (0–18 raw) scales to 0–100, adjusted by horizon: under 3 years caps at 25, under 7 caps at 60, over 15 adds 8. Score maps to λ = 10^(2 − 2.3·score/100).</p>
           <p><strong>Goal simulation.</strong> 6,000 Monte Carlo paths of monthly lognormal returns at the portfolio's blended return/volatility (assumes continuous rebalancing), monthly contributions added, final values compared against your target grown at 2.5%/yr inflation.</p>
           <p><strong>Not modeled:</strong> taxes, trading costs, dividends vs. price-return distinctions, currency, liquidity, and your personal circumstances. <strong>Not investment advice.</strong></p>
@@ -403,7 +403,7 @@
 
         <div class="section-gap" id="trackSection" style="display:none;">
           <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Track this portfolio <span class="live-badge" id="liveBadge" style="margin-left:8px;"><span class="dot"></span><span id="liveBadgeText">static prices</span></span></h2>
-          <p class="hint" style="margin-bottom:10px;">Enter (or accept suggested) share counts to follow this portfolio against your goal. Share counts and settings live only in the link below — nothing is stored on any server.</p>
+          <p class="hint" style="margin-bottom:10px;">Enter (or accept suggested) share counts to follow this portfolio against your goal. Share counts and settings live only in the link below, nothing is stored on any server.</p>
           <div class="track-row">
             <label class="field"><span class="lbl">Hypothetical investment ($)</span>
               <input type="number" id="trackAmount" value="10000" min="0" step="500"></label>
@@ -422,10 +422,10 @@
           <div class="stats-row" id="trackStats" style="margin-top:14px;"></div>
           <div id="goalCheckin" class="hint" style="margin-top:2px;"></div>
           <h2 style="font-size:15px; font-family:var(--serif); margin:16px 0 4px;">Drift from model targets</h2>
-          <p class="hint" style="margin-bottom:6px;">How far your actual weights (shares × live prices) have moved from the model's targets. Positions drifting more than 5 percentage points are highlighted — a common (not universal) rebalancing review threshold. Shown for education; whether and when to trade is your decision and depends on costs, taxes, and circumstances this tool doesn't know.</p>
+          <p class="hint" style="margin-bottom:6px;">How far your actual weights (shares × live prices) have moved from the model's targets. Positions drifting more than 5 percentage points are highlighted, a common (not universal) rebalancing review threshold. Shown for education; whether and when to trade is your decision and depends on costs, taxes, and circumstances this tool doesn't know.</p>
           <div class="tbl-scroll"><table class="trackt" id="driftTable"></table></div>
           <h2 style="font-size:15px; font-family:var(--serif); margin:16px 0 4px;">Illustrative rebalancing math</h2>
-          <p class="hint" style="margin-bottom:6px;">The share changes that would restore the model's target weights at current prices, with estimated capital-gains tax on any sales (using your cost basis and tax rate above). <strong>This is arithmetic, not a recommendation to trade</strong> — whether rebalancing makes sense depends on costs, taxes, wash-sale rules, and circumstances this tool doesn't know.</p>
+          <p class="hint" style="margin-bottom:6px;">The share changes that would restore the model's target weights at current prices, with estimated capital-gains tax on any sales (using your cost basis and tax rate above). <strong>This is arithmetic, not a recommendation to trade</strong>, whether rebalancing makes sense depends on costs, taxes, wash-sale rules, and circumstances this tool doesn't know.</p>
           <div class="tbl-scroll"><table class="trackt" id="rebalTable"></table></div>
         </div>
 
@@ -684,13 +684,13 @@ function whyString(k, prob, w, rc) {
   const sec = prob.secs[k];
   if (sec === FI) {
     return prob.idx[k] !== undefined && DATA.tickers[prob.idx[k]] === 'BIL'
-      ? 'Cash-like buffer — near-zero volatility anchor for the conservative share.'
-      : 'Core stability anchor — dampens portfolio swings and drawdowns.';
+      ? 'Cash-like buffer, near-zero volatility anchor for the conservative share.'
+      : 'Core stability anchor, dampens portfolio swings and drawdowns.';
   }
   const reasons = [];
   const rcRatio = w[k] > 0 ? rc[k] / w[k] : 1;
   if (rcRatio < 0.85)
-    reasons.push('adds less risk than its portfolio share — a diversifier');
+    reasons.push('adds less risk than its portfolio share, a diversifier');
   const muRank = prob.mu.filter(m => m > prob.mu[k]).length / prob.mu.length;
   if (muRank < 0.25)
     reasons.push('among the higher expected returns in your universe');
@@ -723,7 +723,7 @@ const QUESTIONS = [
     "Around 5%", "Around 10%", "Around 20%", "35% or more"] },
   { t: 'tol', q: "Your investing experience:", opts: [
     "None", "A little", "Comfortable with market basics",
-    "Experienced — I understand volatility and drawdowns"] },
+    "Experienced, I understand volatility and drawdowns"] },
   { t: 'tol', q: "\"Big market swings would keep me up at night.\"", opts: [
     "Strongly agree", "Somewhat agree", "Somewhat disagree", "Strongly disagree"] },
   { t: 'tol', q: "Which would you rather have?", opts: [
@@ -731,19 +731,19 @@ const QUESTIONS = [
     "Usually 8%, occasionally −15%", "A coin flip between 0% and +14%"] },
   { t: 'tol', q: "When your investments fall, you check them:", opts: [
     "Constantly, anxiously", "Often, uneasily", "Occasionally, calmly",
-    "Rarely — short-term moves don't concern me"] },
+    "Rarely, short-term moves don't concern me"] },
   // --- risk CAPACITY: how much loss your finances can absorb ---
   { t: 'cap', q: "How stable is your income?", opts: [
     "Unstable or none", "Somewhat variable", "Stable", "Very stable"] },
   { t: 'cap', q: "Emergency fund (months of expenses in cash):", opts: [
-    "None", "1–3 months", "3–6 months", "6+ months"] },
+    "None", "1 to 3 months", "3 to 6 months", "6+ months"] },
   { t: 'cap', q: "This money is what share of your total savings?", opts: [
-    "More than 75%", "50–75%", "25–50%", "Less than 25%"] },
+    "More than 75%", "50 to 75%", "25 to 50%", "Less than 25%"] },
   { t: 'cap', q: "People depending on you financially:", opts: [
     "Several, heavily", "Some", "Few", "None"] },
   { t: 'cap', q: "If markets were down when your goal date arrived, could you wait?", opts: [
-    "No — the date is fixed", "A few months at most", "A year or two",
-    "Yes — the timing is flexible"] },
+    "No, the date is fixed", "A few months at most", "A year or two",
+    "Yes, the timing is flexible"] },
 ];
 const answers = new Array(QUESTIONS.length).fill(null);
 function buildQuestionnaire() {
@@ -809,7 +809,7 @@ function renderStockSearch(q) {
     .slice(0, 8);
   box.innerHTML = hits.map(({ t, i }) => {
     const ex = excludedTickers.has(t);
-    return `<div style="padding:4px 0;">${t} — ${DATA.names[i]}
+    return `<div style="padding:4px 0;">${t}, ${DATA.names[i]}
       <a href="#" style="color:var(--${ex ? 'teal' : 'rose'});margin-left:8px;"
         onclick="event.preventDefault(); toggleTicker('${t}');">${ex ? 'include' : 'exclude'}</a></div>`;
   }).join('') || '<div class="hint">no matches</div>';
@@ -862,7 +862,7 @@ function computeAll(initial) {
   setTimeout(() => {
     if (base.current === 0 && mth === 0) {
       document.getElementById('computing').textContent =
-        'Enter a starting amount or a monthly contribution — with both at zero there is nothing to project.';
+        'Enter a starting amount or a monthly contribution, with both at zero there is nothing to project.';
       return;
     }
     const prob = buildProblem(excludedSectors);
@@ -899,7 +899,7 @@ function computeAll(initial) {
 function render(sim, w, rc, prob, score, pMu, pVol, inputs) {
   document.getElementById('probBig').textContent = Math.round(sim.prob * 100) + '%';
   document.getElementById('probCap').innerHTML =
-    `chance of reaching <strong>${fmt$(inputs.target)}</strong> (in today's dollars — ` +
+    `chance of reaching <strong>${fmt$(inputs.target)}</strong> (in today's dollars, ` +
     `${fmt$(sim.targetInflated)} after ${inputs.years} years of 2.5% inflation). ` +
     `That also means a ${Math.round((1 - sim.prob) * 100)}% chance of falling short.`;
 
@@ -1100,10 +1100,10 @@ function renderGoalSwitcher() {
   if (GOALS.length === 0) GOALS.push({ name: 'Goal 1' });
   const totalMonthly = GOALS.reduce((s, g) => s + ((g.g && g.g.monthly) || 0), 0);
   el.innerHTML = `<select onchange="loadGoal(parseInt(this.value))" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:12px;">` +
-    GOALS.map((g, i) => `<option value="${i}" ${i === activeGoal ? 'selected' : ''}>${g.name}${g.g ? ` — ${fmt$(g.g.target)}` : ' (new)'}</option>`).join('') +
+    GOALS.map((g, i) => `<option value="${i}" ${i === activeGoal ? 'selected' : ''}>${g.name}${g.g ? `, ${fmt$(g.g.target)}` : ' (new)'}</option>`).join('') +
     `</select> <button class="btn ghost" style="padding:6px 12px;font-size:12px;" onclick="newGoal()">＋ New goal</button>` +
     (GOALS.length > 1 && totalMonthly > 0
-      ? `<div class="hint" style="margin-top:6px;">Across all ${GOALS.length} goals you're committing ${fmt$(totalMonthly)}/month total — make sure that fits your actual budget.</div>` : '');
+      ? `<div class="hint" style="margin-top:6px;">Across all ${GOALS.length} goals you're committing ${fmt$(totalMonthly)}/month total, make sure that fits your actual budget.</div>` : '');
 }
 let SHARES = {};
 let BASIS = {};
@@ -1215,7 +1215,7 @@ function setLiveBadge() {
   b.classList.remove('live', 'sim');
   if (LIVE.source === 'alpaca') { b.classList.add('live'); txt.textContent = 'live · Alpaca'; }
   else if (LIVE.source === 'simulated') { b.classList.add('sim'); txt.textContent = 'simulated feed (demo)'; }
-  else txt.textContent = 'static prices — run the backend for live data';
+  else txt.textContent = 'static prices, run the backend for live data';
 }
 function onPriceUpdate(payload) {
   LIVE.prices = payload.prices; LIVE.source = payload.source; LIVE.asOf = payload.asOf;
@@ -1237,7 +1237,7 @@ function startRestPolling() {
 }
 function startPriceClient() {
   setLiveBadge();
-  if (!location.host) return; // file:// — static only
+  if (!location.host) return; // file://, static only
   try {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = new WebSocket(`${proto}://${location.host}/ws/prices`);
@@ -1387,7 +1387,7 @@ function renderTracking(recalcGoal) {
   const banner = document.getElementById('alertBanner');
   if (alerted.length) {
     banner.style.display = 'block';
-    banner.textContent = `⚠ Drift alert: ${alerted.join(', ')} ${alerted.length > 1 ? 'are' : 'is'} more than ${thr}pp from target. Informational only — not a signal to trade.`;
+    banner.textContent = `⚠ Drift alert: ${alerted.join(', ')} ${alerted.length > 1 ? 'are' : 'is'} more than ${thr}pp from target. Informational only, not a signal to trade.`;
     if (window.Notification && Notification.permission === 'granted' && !renderTracking._notified) {
       renderTracking._notified = true;
       try { new Notification('Stock Planner drift alert', { body: banner.textContent }); } catch (e) {}

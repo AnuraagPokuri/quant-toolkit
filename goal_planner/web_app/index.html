@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Goal Planner — Quant Finance Toolkit</title>
+<title>Goal Planner, Quant Finance Toolkit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
   /* ============================================================
-     Design system — a working analysis tool, not a landing page.
+     Design system, a working analysis tool, not a landing page.
      Palette: paper surfaces, ink text, color reserved for data
      (green = gain, red = loss). Type: Newsreader for reading and
      the headline figure; a mono only where numbers must align.
@@ -269,7 +269,7 @@
   <!-- STEP 1: GOAL -->
   <div class="card" id="step0">
     <h2>Your goal</h2>
-    <p class="hint">All amounts in today's dollars — the target is automatically adjusted for inflation.</p>
+    <p class="hint">All amounts in today's dollars, the target is automatically adjusted for inflation.</p>
     <label class="field"><span class="lbl">What are you saving for?</span>
       <select id="goalType">
         <option value="retirement">Retirement</option>
@@ -297,7 +297,7 @@
   <!-- STEP 2: QUESTIONNAIRE -->
   <div class="card hidden" id="step1">
     <h2>Risk questionnaire</h2>
-    <p class="hint">Six questions. There are no right answers — this maps how much short-term loss you can genuinely live with.</p>
+    <p class="hint">Six questions. There are no right answers, this maps how much short-term loss you can genuinely live with.</p>
     <div id="questions"></div>
     <div class="btn-row">
       <button class="btn ghost" onclick="goStep(0)">Back</button>
@@ -310,7 +310,7 @@
     <h2>Before you see your projection</h2>
     <ul class="disclaimer-list">
       <li><strong>This is a financial education tool, not personalized investment advice.</strong> It doesn't know your taxes, debts, health, family situation, or anything else a real advisor would ask about.</li>
-      <li><strong>The projections are built on assumptions, not knowledge of the future.</strong> Expected returns for each asset class are long-run estimates — reasonable, stated openly below the results, and certainly wrong to some degree.</li>
+      <li><strong>The projections are built on assumptions, not knowledge of the future.</strong> Expected returns for each asset class are long-run estimates, reasonable, stated openly below the results, and certainly wrong to some degree.</li>
       <li><strong>The probability you'll see is a model output, not a promise.</strong> A 75% chance of reaching your goal also means a 1-in-4 chance of falling short.</li>
       <li>For decisions involving real money, consult a licensed financial advisor.</li>
     </ul>
@@ -336,7 +336,7 @@
 
         <div class="section-gap">
           <h2 style="font-size:16px; font-family:var(--serif); margin:0 0 4px;">Suggested allocation</h2>
-          <p class="hint" style="margin-bottom:10px;">Teal bar = point estimate. Gold band = how the weight shifts when expected returns are perturbed by ±1.5% — the honest range, since nobody knows expected returns to the decimal.</p>
+          <p class="hint" style="margin-bottom:10px;">Teal bar = point estimate. Gold band = how the weight shifts when expected returns are perturbed by ±1.5%, the honest range, since nobody knows expected returns to the decimal.</p>
           <div id="weightsList"></div>
         </div>
 
@@ -536,7 +536,7 @@ const QUESTIONS = [
     "Very stable, with an emergency fund covering 6+ months"] },
   { q: "Your investing experience:", opts: [
     "None", "A little", "Comfortable with market basics",
-    "Experienced — I understand volatility and drawdowns"] },
+    "Experienced, I understand volatility and drawdowns"] },
   { q: "The largest one-year loss you could see without abandoning the plan:", opts: [
     "Around 5%", "Around 10%", "Around 20%", "35% or more"] },
   { q: "How likely are you to need this money before the goal date?", opts: [
@@ -605,7 +605,7 @@ function computeAll(initial) {
   setTimeout(() => {
     if (current === 0 && mth === 0) {
       document.getElementById('computing').textContent =
-        'Enter a starting amount or a monthly contribution — with both at zero there is nothing to project.';
+        'Enter a starting amount or a monthly contribution, with both at zero there is nothing to project.';
       return;
     }
     const score = adjustedScore(rawScore(), years);
@@ -631,7 +631,7 @@ function computeAll(initial) {
 function render(sim, w, score, inputs) {
   document.getElementById('probBig').textContent = Math.round(sim.prob * 100) + '%';
   document.getElementById('probCap').innerHTML =
-    `chance of reaching <strong>${fmt$(inputs.target)}</strong> (in today's dollars — ` +
+    `chance of reaching <strong>${fmt$(inputs.target)}</strong> (in today's dollars, ` +
     `${fmt$(sim.targetInflated)} after ${inputs.years} years of 2.5% inflation). ` +
     `That also means a ${Math.round((1 - sim.prob) * 100)}% chance of falling short.`;
 
